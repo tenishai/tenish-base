@@ -1,0 +1,29 @@
+# One bake builds all three images from one build graph, so tools and gcp are pushed on
+# the exact base layers that base was pushed with.
+variable "TAG" { default = "dev" }
+variable "SHA" { default = "dev" }
+variable "APT_REFRESH" { default = "unset" }
+variable "REGISTRY" { default = "ghcr.io/tenishai" }
+
+group "default" { targets = ["base", "tools", "gcp"] }
+
+target "_all" {
+  platforms = ["linux/amd64", "linux/arm64"]
+  args      = { APT_REFRESH = APT_REFRESH }
+  labels    = { "org.opencontainers.image.source" = "https://github.com/tenishai/tenish-base" }
+}
+target "base" {
+  inherits = ["_all"]
+  target   = "base"
+  tags     = ["${REGISTRY}/tenish-base:${TAG}", "${REGISTRY}/tenish-base:${SHA}"]
+}
+target "tools" {
+  inherits = ["_all"]
+  target   = "tools"
+  tags     = ["${REGISTRY}/tenish-base-tools:${TAG}", "${REGISTRY}/tenish-base-tools:${SHA}"]
+}
+target "gcp" {
+  inherits = ["_all"]
+  target   = "gcp"
+  tags     = ["${REGISTRY}/tenish-base-gcp:${TAG}", "${REGISTRY}/tenish-base-gcp:${SHA}"]
+}

@@ -1,0 +1,86 @@
+# Builds the three images. A pull request builds, checks and scans on native amd64 and
+# arm64 runners and publishes nothing. main, the weekly schedule and a hand run on main do
+# the same, then push both architectures under YYYYMMDD-<sha> and the short sha.
+# The weekly run passes a new APT_REFRESH, so it picks up Debian fixes the Python image
+# doesn't have yet.
+name: images
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-24.04}
+          - {arch: arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+      - name: Build
+        run: |
+          set -euo pipefail
+          for t in base tools gcp; do
+            docker buildx build --load --target "$t" --build-arg "APT_REFRESH=$(date -u +%F)" -t "candidate:$t" .
+          done
+      - name: Each image runs and has its tools
+        run: for t in base tools gcp; do ./check.sh "$t" "candidate:$t"; done
+      - name: base and tools have no high or critical vulnerability with a fix
+        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        with:
+          image: candidate:tools
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
+          config: .grype.yaml
+      # gcloud bundles its own Python and Go programs, fixed only by a new Cloud SDK
+      # release, so its findings are shown and don't block.
+      - name: gcp findings, for reading
+        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        with:
+          image: candidate:gcp
+          fail-build: false
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
+          config: .grype.yaml
+
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push both architectures
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse --short=7 HEAD)
+          export SHA=$sha TAG="$(date -u +%Y%m%d)-$sha" APT_REFRESH="$(date -u +%F)"
+          docker buildx bake --push --metadata-file meta.json
+          jq -r 'to_entries[] | select(.value["containerimage.digest"]) | "\(.key): \(.value["image.name"]) @ \(.value["containerimage.digest"])"' meta.json | tee -a "$GITHUB_STEP_SUMMARY"

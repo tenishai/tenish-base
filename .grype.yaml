@@ -1,0 +1,15 @@
+# What the scan ignores, each with its reason.
+ignore:
+  # kubectl v1.36.8 (the newest 1.36 patch on 2026-12-22) is built with Go 1.26.11 and
+  # golang.org/x/net v0.62.0. All three findings are excessive CPU or memory: a server
+  # parsing a request, ReverseProxy, and IDNA host names. kubectl here is a client of the
+  # cluster's own API server. tenishai/ergon ignores the same entries in image/.grype.yaml.
+  # Remove them when a kubectl built on Go 1.26.12 ships.
+  - vulnerability: GO-2026-7037
+    package: {name: stdlib, version: go1.26.11, location: /usr/local/bin/kubectl}
+  - vulnerability: GO-2026-7051
+    package: {name: stdlib, version: go1.26.11, location: /usr/local/bin/kubectl}
+  - vulnerability: GO-2026-7052
+    package: {name: stdlib, version: go1.26.11, location: /usr/local/bin/kubectl}
+  - vulnerability: GO-2026-7051
+    package: {name: golang.org/x/net, version: v0.62.0, location: /usr/local/bin/kubectl}
