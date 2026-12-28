@@ -15,15 +15,15 @@ target "_all" {
 target "base" {
   inherits = ["_all"]
   target   = "base"
-  tags     = ["${REGISTRY}/tenish-base:${TAG}", "${REGISTRY}/tenish-base:${SHA}"]
+  tags     = ["${REGISTRY}/tenish-base:${TAG}", "${REGISTRY}/tenish-base:${SHA}", "${REGISTRY}/tenish-base:py314"]
 }
 target "tools" {
   inherits = ["_all"]
   target   = "tools"
-  tags     = ["${REGISTRY}/tenish-base-tools:${TAG}", "${REGISTRY}/tenish-base-tools:${SHA}"]
+  tags     = ["${REGISTRY}/tenish-base-tools:${TAG}", "${REGISTRY}/tenish-base-tools:${SHA}", "${REGISTRY}/tenish-base-tools:py314"]
 }
 target "gcp" {
   inherits = ["_all"]
   target   = "gcp"
-  tags     = ["${REGISTRY}/tenish-base-gcp:${TAG}", "${REGISTRY}/tenish-base-gcp:${SHA}"]
+  tags     = ["${REGISTRY}/tenish-base-gcp:${TAG}", "${REGISTRY}/tenish-base-gcp:${SHA}", "${REGISTRY}/tenish-base-gcp:py314"]
 }

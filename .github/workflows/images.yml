@@ -1,6 +1,7 @@
 # Builds the three images. A pull request builds, checks and scans on native amd64 and
 # arm64 runners and publishes nothing. main, the weekly schedule and a hand run on main do
-# the same, then push both architectures under YYYYMMDD-<sha> and the short sha.
+# the same, then push both architectures under YYYYMMDD-<sha>, the short sha
+# and py314, which moves to the newest build.
 # The weekly run passes a new APT_REFRESH, so it picks up Debian fixes the Python image
 # doesn't have yet.
 name: images

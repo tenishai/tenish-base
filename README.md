@@ -21,11 +21,21 @@ picks one of several bundled versions to match the cluster it talks to.
 
 ## Using it
 
-Pin a tag and digest, and drop the service's own `apt-get upgrade`:
+Pin `py314` with a digest, and drop the service's own `apt-get upgrade`:
 
 ```dockerfile
-FROM ghcr.io/tenishai/tenish-base:<YYYYMMDD-sha>@sha256:<digest>
+FROM ghcr.io/tenishai/tenish-base:py314@sha256:<digest>
 ```
+
+`py314` always points at the newest build, and the digest fixes the one you get. Add the
+`docker` ecosystem to the service's `.github/dependabot.yml` and Dependabot opens a pull
+request when the digest is behind. Two things matter for that:
+
+- Write the image in the `FROM` line. Dependabot may not read it out of an `ARG`.
+- Use `py314`, not a dated tag. Dependabot reads a dated tag as a version number. `py314`
+  doesn't look like one, so it only compares digests.
+
+Each build also has a `<YYYYMMDD>-<sha>` tag that no later build takes, for finding it again.
 
 Services share layers only when they pin the same build, so move the pins together.
 A service that upgrades Debian packages itself gets its own copy of them and saves less.
