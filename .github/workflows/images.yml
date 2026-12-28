@@ -60,6 +60,18 @@ jobs:
           output-format: table
           config: .grype.yaml
 
+  # The one check the branch rules require (with dco): it passes only if both builds did.
+  ci:
+    if: always()
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every build passed
+        env:
+          RESULT: ${{ needs.check.result }}
+        run: test "$RESULT" = success
+
   publish:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
