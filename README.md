@@ -1,13 +1,23 @@
 # tenish-base
 
-Three stacked container images that tenish services build on. A host that runs several of
+Three container images that tenish services build on. A host that runs several of
 them downloads the shared layers once.
 
 | Image | Adds | For |
 |---|---|---|
 | `ghcr.io/tenishai/tenish-base` | Python 3.14, current Debian patches, tini, curl | techne, cabal, liminal, bab, daedalus |
-| `ghcr.io/tenishai/tenish-base-tools` | git, gh, kubectl | ergon, bento, and anything that needs those tools |
-| `ghcr.io/tenishai/tenish-base-gcp` | gcloud, the GKE auth plugin | gojira, kobo |
+| `ghcr.io/tenishai/tenish-base-tools` | git, gh, upstream kubectl | ergon, bento, and anything that needs those tools |
+| `ghcr.io/tenishai/tenish-base-gcp` | git, gh, gcloud, the GKE auth plugin, Google's kubectl | gojira, kobo |
+
+`tools` and `gcp` both build on `base` and share its layers and the git and gh layer.
+
+## Which kubectl
+
+Every image uses upstream kubectl 1.36.8, the version pinned in the `tools` stage, except
+`gcp`. A service on `base` that needs kubectl but not git or gh installs that same version.
+
+`gcp` carries the kubectl from Google's Cloud SDK instead, at the pinned gcloud version. It
+picks one of several bundled versions to match the cluster it talks to.
 
 ## Using it
 

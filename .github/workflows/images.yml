@@ -81,6 +81,9 @@ jobs:
         run: |
           set -euo pipefail
           sha=$(git rev-parse --short=7 HEAD)
-          export SHA=$sha TAG="$(date -u +%Y%m%d)-$sha" APT_REFRESH="$(date -u +%F)"
+          SHA=$sha
+          TAG=$(date -u +%Y%m%d)-$sha
+          APT_REFRESH=$(date -u +%F)
+          export SHA TAG APT_REFRESH
           docker buildx bake --push --metadata-file meta.json
           jq -r 'to_entries[] | select(.value["containerimage.digest"]) | "\(.key): \(.value["image.name"]) @ \(.value["containerimage.digest"])"' meta.json | tee -a "$GITHUB_STEP_SUMMARY"

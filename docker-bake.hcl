@@ -1,5 +1,5 @@
 # One bake builds all three images from one build graph, so tools and gcp are pushed on
-# the exact base layers that base was pushed with.
+# the exact base layers that base was pushed with, and share the git and gh layer.
 variable "TAG" { default = "dev" }
 variable "SHA" { default = "dev" }
 variable "APT_REFRESH" { default = "unset" }
