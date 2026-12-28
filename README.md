@@ -5,7 +5,7 @@ them downloads the shared layers once.
 
 | Image | Adds | For |
 |---|---|---|
-| `ghcr.io/tenishai/tenish-base` | Python 3.14, current Debian patches, tini, curl | techne, cabal, liminal, bab, daedalus |
+| `ghcr.io/tenishai/tenish-base` | Python 3.14, current Debian patches, tini, curl | techne, cabal, bab, daedalus |
 | `ghcr.io/tenishai/tenish-base-tools` | git, gh, upstream kubectl | ergon, bento, and anything that needs those tools |
 | `ghcr.io/tenishai/tenish-base-gcp` | git, gh, gcloud, the GKE auth plugin, Google's kubectl | gojira, kobo |
 
